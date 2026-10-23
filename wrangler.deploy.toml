@@ -1,0 +1,44 @@
+name = "nodewarden"
+main = "src/index.ts"
+compatibility_date = "2024-01-01"
+
+[build]
+command = "npm run build"
+
+[assets]
+binding = "ASSETS"
+directory = "./dist"
+html_handling = "none"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+[triggers]
+crons = [ "*/5 * * * *" ]
+
+# 现有 D1（库里已有全部保险库数据，只读绑定，不做任何 schema 破坏性操作）
+[[d1_databases]]
+binding = "DB"
+database_name = "nodewarden-db"
+database_id = "585beb35-9ab8-46d6-8443-1d053de64f37"
+
+[[durable_objects.bindings]]
+name = "NOTIFICATIONS_HUB"
+class_name = "NotificationsHub"
+
+[[durable_objects.bindings]]
+name = "BACKUP_TRANSFER_RUNNER"
+class_name = "BackupTransferRunner"
+
+# 现有 KV（附件/Send 走 KV 模式，与线上绑定一致）
+[[kv_namespaces]]
+binding = "ATTACHMENTS_KV"
+id = "083de47650c9484ba126d7a3eb5d4247"
+
+# v1 是 2026-05-04 首次部署时已应用的标签；v2 是本次新增的类
+[[migrations]]
+tag = "v1-notifications-hub"
+new_sqlite_classes = [ "NotificationsHub" ]
+
+[[migrations]]
+tag = "v2-backup-transfer-runner"
+new_sqlite_classes = [ "BackupTransferRunner" ]
